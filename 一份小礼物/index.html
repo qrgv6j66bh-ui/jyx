@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>一份小礼物</title>
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            background-color: #FFFFFF; /* 纯白色背景 */
+            overflow: hidden;
+            position: relative;
+        }
+        .note {
+            position: absolute;
+            padding: 10px;
+            border-radius: 5px;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+            font-family: 'Arial', sans-serif;
+            cursor: move;
+            opacity: 0;
+            transform: scale(0.5);
+            animation: fadeIn 0.3s ease-in-out forwards; /* 加快动画速度 */
+        }
+        @keyframes fadeIn {
+            to { opacity: 1; transform: scale(1); }
+        }
+        .note-pink {
+            background-color: rgba(255, 200, 200, 0.8);
+        }
+        .note-blue {
+            background-color: rgba(200, 200, 255, 0.8);
+        }
+        .note-light {
+            background-color: rgba(255, 255, 200, 0.8);
+        }
+        /* 音频控制按钮样式（可选，用于显示/隐藏音频控件） */
+        .audio-control {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2000;
+        }
+    </style>
+</head>
+<body>
+    <!-- 音频元素：需替换 src 为你的音乐文件链接/路径 -->
+    <div class="audio-control">
+        <audio id="blessingMusic" loop controls>
+            <source src="CHEN; Punch - Everytime.mp3" type="audio/mpeg">
+        </audio>
+    </div>
+
+    <script>
+        // 祝福语句数组
+        const wishes = [
+            "平安喜乐",
+            "天天开心！",
+            "今天的你闪闪发光",
+            "请继续发光",
+            "你真的很棒！",
+            "祝你抽到八音窍！",
+            "愿你被世界温柔以待",
+            "好消息正在路上",
+            "和我一起来玩燕云吧",
+            "今天也要对自己好一点",
+            "小小烦恼都会被解决的",
+            "结缘72天快乐",
+            "快乐升级+1",
+            "纪玉馨❤️齊吔",
+            "保持热爱",
+            "你在慢慢变更好",
+            "做的梦都甜",
+            "开心是头等大事",
+            "好运loading",
+            "今天也会是好日子",
+            "睡得香，做的梦都甜",
+            "心想事成",
+            "你已经做得很好了",
+            "喝水别熬夜嘿",
+            "被爱包围",
+            "😘😘😘😘😘",
+        ];
+        // 生成随机颜色的便签
+        const colors = ["note-pink", "note-blue", "note-light"];
+
+        // 生成多个祝福便签，更快速度弹出
+        function createNotes() {
+            const numNotes = 100; // 便签数量
+            let noteIndex = 0;
+            const interval = setInterval(() => {
+                if (noteIndex >= numNotes) {
+                    clearInterval(interval);
+                    return;
+                }
+                const note = document.createElement("div");
+                note.className = "note " + colors[Math.floor(Math.random() * colors.length)];
+                note.textContent = wishes[Math.floor(Math.random() * wishes.length)];
+                // 设置随机位置
+                note.style.left = Math.random() * (window.innerWidth - 150) + "px";
+                note.style.top = Math.random() * (window.innerHeight - 100) + "px";
+                // 设置随机旋转角度
+                note.style.transform = "rotate(" + (Math.random() * 10 - 5) + "deg)";
+                // 加快弹出速度
+                note.style.animationDelay = noteIndex * 0.05 + "s";
+                document.body.appendChild(note);
+
+                // 使便签可拖动
+                let isDragging = false;
+                let offsetX, offsetY;
+                note.addEventListener("mousedown", (e) => {
+                    isDragging = true;
+                    offsetX = e.clientX - note.getBoundingClientRect().left;
+                    offsetY = e.clientY - note.getBoundingClientRect().top;
+                    note.style.zIndex = 1000;
+                });
+                document.addEventListener("mousemove", (e) => {
+                    if (isDragging) {
+                        note.style.left = e.clientX - offsetX + "px";
+                        note.style.top = e.clientY - offsetY + "px";
+                    }
+                });
+                document.addEventListener("mouseup", () => {
+                    isDragging = false;
+                    note.style.zIndex = 1;
+                });
+
+                noteIndex++;
+            }, 30); // 缩短定时器间隔，加快弹出速度
+        }
+
+        // 页面加载完成后：创建便签 + 尝试自动播放音乐
+        window.onload = function() {
+            createNotes();
+            // 获取音频元素并尝试播放（浏览器可能要求用户交互后才能播放，故保留controls让用户手动控制）
+            const audio = document.getElementById("blessingMusic");
+            // 尝试自动播放（部分浏览器需用户点击页面后才生效，故仅作为补充）
+            audio.play().catch(err => {
+                console.log("需用户手动点击播放音乐：", err);
+            });
+        };
+    </script>
+</body>
+</html>
